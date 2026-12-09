@@ -19,6 +19,26 @@ bash setup.sh        # one time: installs everything
 bash run.sh          # builds the database on the first run, then opens the chat in your browser
 ```
 
+## Agent mode (default in the browser chat)
+
+Turn it on or off with the **Agent mode** switch in the sidebar.
+
+| | Pipeline mode (`tutor.py`) | Agent mode (`agent.py`) |
+|---|---|---|
+| Who decides the steps | Fixed order in code | The LLM, in a loop (up to 6 steps) |
+| Tools | Router picks one solver | LLM calls `search_book` and the 4 solver tools as often as needed |
+| Tool errors | Silent fallback | Error is shown to the LLM, which fixes its call |
+| Checking the answer | None | `verifier.py` checks solver numbers, citations and that numericals used a solver |
+| When checks fail | - | One self-correction, then a warning pointing to the book sections |
+| Audit | - | Every step logged with arguments, result and time ("Agent steps") |
+
+Agent mode needs a model with tool calling: `llama3.1` or `qwen2.5` on Ollama, or Claude.
+
+## Tests
+```bash
+python -m pytest -q    # 12 textbook examples for the solvers + 4 agent tests (no LLM needed)
+```
+
 ## Useful commands
 ```bash
 source .venv/bin/activate
@@ -38,7 +58,11 @@ python chat.py               # chat in the terminal instead of the browser
 | `llm.py` | Talks to Ollama or Claude |
 | `solvers.py` | Exact answers for numericals |
 | `router.py` | Detects numerical questions |
-| `tutor.py` | Rewrites follow-ups → solver (if numerical) → book search → answer |
+| `tutor.py` | Pipeline mode: rewrites follow-ups → solver (if numerical) → book search → answer |
+| `agent.py` | Agent mode: LLM tool-calling loop → verifier → self-correction → escalation |
+| `tools.py` | Tool descriptions (JSON schemas) the agent sees, and the code that runs them |
+| `verifier.py` | Checks answers: solver numbers kept exact, citations valid, numericals solved by code |
+| `test_solvers.py` / `test_agent.py` | Tests |
 | `chat.py` / `app.py` | Terminal chat / browser chat |
 
 ## Problems?
