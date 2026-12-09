@@ -184,3 +184,13 @@ def test_stated_values_pass_the_check():
     args = {"algorithm": "scan", "requests": [98, 183, 37, 122, 14, 124, 65, 67], "head": 53, "disk_size": 200}
     assert invented_numbers(args, ctx) == []
     assert invented_numbers({"frames": 4, "references": [7, 0, 1]}, "reference string 7, 0, 1 with 3 frames") == ["frames=4"]
+    
+
+
+def test_missing_arrival_times_are_not_asked_about():
+    from tools import run_tool
+    state = {"hits": [], "solver_outputs": [], "errors": [], "context": "P1 burst 10, P2 burst 5, P3 burst 8, quantum 2"}
+    args = {"algorithm": "rr", "quantum": 2, "processes": [{"burst": 10, "arrival": 0}, {"burst": 5, "arrival": 1},
+                                                          {"burst": 8, "arrival": 2}]}
+    msg = run_tool("cpu_scheduling", args, None, state)
+    assert "call the tool again WITHOUT them" in msg and "Do not ask the student" in msg

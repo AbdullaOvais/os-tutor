@@ -141,9 +141,15 @@ def run_tool(name, args, store, state):
                                 "ask the student for the quantum.")
                     call["quantum"] = int(q)
             made_up = invented_numbers({k: v for k, v in call.items() if k != "tool"}, state.get("context", ""))
+            # if made_up:
+            #     return (f"ERROR: the student never gave these values: {', '.join(made_up)}. Use only numbers from "
+            #             "the question (arrival and priority default to 0 when not given), or ask the student.")
             if made_up:
-                return (f"ERROR: the student never gave these values: {', '.join(made_up)}. Use only numbers from "
-                        "the question (arrival and priority default to 0 when not given), or ask the student.")
+                if all(m.split("=")[0] in ("arrival", "priority") for m in made_up):
+                    return (f"ERROR: the student never gave these values: {', '.join(made_up)}. Arrival and "
+                            "priority are 0 when not given: call the tool again WITHOUT them. Do not ask the student.")
+                return (f"ERROR: the student never gave these values: {', '.join(made_up)}. Use only numbers "
+                        "from the question, or ask the student for the missing value.")
             result = solve(call)
             if not result:
                 return f"ERROR: unknown tool or algorithm in {args}"
